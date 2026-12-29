@@ -24,6 +24,7 @@
   const player = { x:3.1, y:8.0, angle:-Math.PI/2, bob:0 };
   let width=0, height=0, focal=0, horizon=0, zBuffer=[];
   let started=false, lastTime=0, elapsed=0, gameMinutes=0, hunger=62, energy=78, mood=54, target=null, toastTimer=0, soundOn=false, audioCtx=null, dragging=false, lastX=0, lastY=0;
+  const joystickMove={forward:0,side:0};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
   function resize(){
@@ -155,14 +156,13 @@
     else {let area=player.x>8.5?'THE KITCHEN':player.y>6.2?'THE LIVING ROOM':player.y<2.8?'THE WINDOW NOOK':'YOUR APARTMENT';document.getElementById('location').textContent=area}
   }
   function move(dt){
-    const forward=(keys.has('w')||keys.has('arrowup')||touchMoves.has('forward')?1:0)-(keys.has('s')||keys.has('arrowdown')||touchMoves.has('back')?1:0);
-    const side=(keys.has('d')||keys.has('arrowright')||touchMoves.has('right')?1:0)-(keys.has('a')||keys.has('arrowleft')||touchMoves.has('left')?1:0);
+    const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)+joystickMove.forward;
+    const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joystickMove.side;
     if(keys.has('q'))player.angle-=dt*1.7;if(keys.has('r'))player.angle+=dt*1.7;
-    if(forward||side){const speed=2.15*dt*(keys.has('shift')?1.45:1);const vx=(Math.cos(player.angle)*forward+Math.cos(player.angle+Math.PI/2)*side)*speed;const vy=(Math.sin(player.angle)*forward+Math.sin(player.angle+Math.PI/2)*side)*speed;
+    if(forward||side){const magnitude=Math.min(1,Math.hypot(forward,side));const normalizedForward=magnitude?forward/magnitude:0;const normalizedSide=magnitude?side/magnitude:0;const speed=2.55*dt*(keys.has('shift')?1.45:1)*magnitude;const vx=(Math.cos(player.angle)*normalizedForward+Math.cos(player.angle+Math.PI/2)*normalizedSide)*speed;const vy=(Math.sin(player.angle)*normalizedForward+Math.sin(player.angle+Math.PI/2)*normalizedSide)*speed;
       const radius=.20;if(!world[Math.floor(player.y)][Math.floor(player.x+vx+Math.sign(vx)*radius)])player.x+=vx;if(!world[Math.floor(player.y+vy+Math.sign(vy)*radius)][Math.floor(player.x)])player.y+=vy;player.bob+=dt*9;
     }
   }
-  const touchMoves=new Set();
   function useTarget(){if(!started)return;if(!target){showToast('Take your time. There’s no rush.');return}const o=target;
     if(o.id==='coffee'){hunger=Math.max(0,hunger-2);energy=Math.min(100,energy+14);mood=Math.min(100,mood+12);completeTask(o,'The kettle hums. That first sip is everything.');sound('coffee')}
     else if(o.id==='breakfast'){hunger=Math.max(8,hunger-42);energy=Math.min(100,energy+7);mood=Math.min(100,mood+13);completeTask(o,'A real breakfast. You feel a little more here.');sound('eat')}
@@ -189,7 +189,27 @@
   document.addEventListener('mousemove',e=>{if(started&&document.pointerLockElement===canvas)player.angle+=e.movementX*.0022});
   canvas.addEventListener('mousedown',e=>{if(innerWidth<=700){dragging=true;lastX=e.clientX}});window.addEventListener('mouseup',()=>dragging=false);window.addEventListener('mousemove',e=>{if(dragging){player.angle+=(e.clientX-lastX)*.006;lastX=e.clientX}});
   canvas.addEventListener('touchstart',e=>{const t=e.touches[0];lastX=t.clientX;lastY=t.clientY},{passive:true});canvas.addEventListener('touchmove',e=>{if(!started)return;const t=e.touches[0],dx=t.clientX-lastX;player.angle+=dx*.008;lastX=t.clientX;lastY=t.clientY},{passive:true});
-  document.querySelectorAll('[data-move]').forEach(btn=>{const d=btn.dataset.move;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchMoves.add(d);btn.setPointerCapture?.(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,()=>touchMoves.delete(d)))});
+  const joystick=document.getElementById('joystick');
+  const joystickKnob=document.getElementById('joystickKnob');
+  let joystickPointer=null;
+  function updateJoystick(e){
+    if(!joystick)return;
+    const rect=joystick.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;
+    const max=Math.max(8,rect.width*.31),distance=Math.hypot(dx,dy);
+    if(distance>max){dx=dx/distance*max;dy=dy/distance*max}
+    joystickKnob.style.transform=`translate(${dx}px,${dy}px)`;
+    joystickMove.side=clamp(dx/max,-1,1);
+    joystickMove.forward=clamp(-dy/max,-1,1);
+  }
+  function releaseJoystick(e){
+    if(joystickPointer!==null&&e&&e.pointerId!==joystickPointer)return;
+    joystickPointer=null;joystickMove.forward=0;joystickMove.side=0;joystickKnob.style.transform='translate(0,0)';
+  }
+  joystick?.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;joystick.setPointerCapture?.(e.pointerId);updateJoystick(e)});
+  joystick?.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer)updateJoystick(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystick?.addEventListener(ev,releaseJoystick));
   document.getElementById('mobileAction').addEventListener('pointerdown',e=>{e.preventDefault();useTarget()});
   document.getElementById('soundBtn').addEventListener('click',e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'♪':'♫';e.currentTarget.style.color=soundOn?'#e4bf82':'';if(soundOn)sound('chime')});
   completion.classList.add('hidden');
