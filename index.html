@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f1e8"><title>Second Sunday — A Little Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Second Sunday home"><span class="brand-mark">☼</span><span>second<span class="brand-light">sunday</span><small>A LITTLE LIFE SIMULATOR</small></span></a>
+      <div class="dayline"><span class="weather-icon">☀</span><span><b id="weather">Clear skies</b><small id="dateLabel">Monday · Spring 12</small></span></div>
+      <div class="clock-block"><span id="clock">08:15</span><small id="period">MORNING</small></div>
+      <button class="icon-btn phone-button" id="phoneToggle" title="Open phone">▣<i class="notification-dot"></i></button>
+      <button class="avatar-mini" id="profileButton" title="Your profile">M</button>
+    </header>
+    <main class="layout">
+      <section class="world-column">
+        <div class="scene-head"><div><div class="eyebrow" id="sceneEyebrow">YOUR NEIGHBORHOOD</div><h1 id="sceneTitle">A slow start in Willowbrook</h1><p id="sceneSubtitle">The day is yours. Where will it take you?</p></div><button class="scene-switch" id="sceneSwitch"><span>⌂</span> <b>My home</b><small>CHANGE VIEW⌄</small></button></div>
+        <div class="scene-frame" id="sceneFrame">
+          <svg id="worldScene" viewBox="0 0 1000 570" role="img" aria-label="Your neighborhood in Willowbrook"></svg>
+          <div class="scene-tint"></div><div class="scene-badge"><span class="live-dot"></span><span id="sceneBadgeText">WILLOWBROOK · RESIDENTIAL</span></div>
+          <div class="scene-controls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="centerView" aria-label="Center view">◎</button></div>
+          <div class="walk-hint"><span>⌨</span> WASD / ARROWS TO WALK</div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </div>
+        <div class="scene-footer"><div class="location-line"><span class="pin">⌖</span><b id="locationName">Willowbrook Lane</b><span class="divider">/</span><span id="locationDetail">A friendly little neighborhood</span></div><button class="map-link" id="mapToggle">⌗ <span>NEIGHBORHOOD MAP</span></button></div>
+        <div class="quick-actions" id="quickActions"></div>
+      </section>
+      <aside class="side-column">
+        <section class="welcome-card"><div class="welcome-copy"><div class="eyebrow light">MONDAY, JUST FOR YOU</div><h2>Make today<br>your own, Maya.</h2><p>No rush. No rules. Just one small day at a time.</p><button class="primary-btn" id="planButton">See what’s around <span>↗</span></button></div><div class="sun-orbit"><div class="sun-core">☼</div><i class="orbit orbit-a"></i><i class="orbit orbit-b"></i><span class="orbit-star">✦</span></div><div class="card-scribble">WILLOWBROOK <span>✿</span></div></section>
+        <section class="needs-panel"><div class="section-title"><div><div class="eyebrow">THE EVERYDAY</div><h3>How you’re feeling</h3></div><button class="more-btn" id="needsInfo" title="About your needs">···</button></div><div class="needs-grid" id="needsGrid"></div></section>
+        <section class="today-panel"><div class="section-title"><div><div class="eyebrow">A LITTLE DIRECTION</div><h3>Today’s little goals</h3></div><span class="goal-count" id="goalCount">0 / 3</span></div><div id="goalsList" class="goals-list"></div></section>
+        <section class="wallet-row"><div class="wallet-icon">＄</div><div><div class="eyebrow">YOUR WALLET</div><b id="money">$1,240</b></div><span class="wallet-change" id="moneyChange">+ $0 today</span><button id="bankButton" title="Open banking">↗</button></section>
+      </aside>
+    </main>
+    <nav class="bottom-nav" aria-label="Game navigation"><button class="nav-item active" data-tab="world"><span>⌂</span><small>WORLD</small></button><button class="nav-item" data-tab="phone"><span>▣</span><small>PHONE</small><i></i></button><button class="nav-item" data-tab="bag"><span>▤</span><small>POCKETS</small></button><button class="nav-item" data-tab="journal"><span>▧</span><small>JOURNAL</small></button><button class="nav-item" data-tab="settings"><span>⚙</span><small>PAUSE</small></button></nav>
+    <div class="modal-backdrop" id="modalBackdrop"><section class="modal" id="modal" role="dialog" aria-modal="true"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></section></div>
+    <div class="phone-overlay" id="phoneOverlay"><div class="phone-shell"><div class="phone-top"><span>9:41</span><span>◉ ◔ ▰</span></div><div class="phone-greeting"><small>MONDAY, APRIL 12</small><h2>Hey, Maya <span>☀</span></h2><p>Your day, at a glance.</p></div><div class="phone-apps" id="phoneApps"></div><div class="phone-bottom"><button id="closePhone">Swipe up to close　⌃</button></div></div></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
